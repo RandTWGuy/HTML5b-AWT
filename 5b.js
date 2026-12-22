@@ -343,9 +343,10 @@ function parseTASString() {
 		tasKeys.push(parseSingleTASString(tasString[i]));
 	}
 }
+
 function parseSingleTASString(str) {
 	const keys = [];
-	let splittedString = str.split(' ');
+	let splittedString = str.split(/[\s\t\n\r]+/);
 	let repeatCount;
 	for (var j = 0; j < splittedString.length; j++) {
 		if (/^\d+:/.test(splittedString[j])) {
