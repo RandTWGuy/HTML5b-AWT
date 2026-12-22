@@ -347,34 +347,51 @@ function parseTASString() {
 function parseSingleTASString(str) {
 	const keys = [];
 	let splittedString = str.split(/[\s\t\n\r]+/);
-	let repeatCount;
+	let repeatCount, loopKeys
 	for (var j = 0; j < splittedString.length; j++) {
-		if (/^\d+:/.test(splittedString[j])) {
-			const halves = splittedString[j].split(':');
-			repeatCount = parseInt(halves[0]);
-		} else {
-			repeatCount = 1;
-		}
-		if (/^(\d+:)?\[/.test(splittedString[j])) {
+		repeatCount = (/^\d+:/).test(splittedString[j]) ? parseInt(splittedString[j].split(':')[0]) : 1;
+		if ((/^(\d+:)?\[/).test(splittedString[j])) {
 			let nestLevel = 0;
 			let loopStart = j;
 			while (j < splittedString.length && (nestLevel > 0 || j == loopStart)) {
-				nestLevel -= (splittedString[j].match(/\]/g) || []).length;
-				nestLevel += (splittedString[j].match(/\[/g) || []).length;
+				for (let c = 0; c < splittedString[j].length; c++) {
+					if      (splittedString[j][c] == ']') nestLevel--;
+					else if (splittedString[j][c] == '[') nestLevel++;
+					if (nestLevel <= 0 && j != loopStart) break;
+				}
 				j++;
 			}
 			j--;
 			if (nestLevel > 0 || j == loopStart) continue;
-			const loopKeys = parseSingleTASString([splittedString[loopStart].split('[').slice(1).join('['), ...splittedString.slice(loopStart+1, j), splittedString[j].replace(/\]$/, '')].join(' '));
-			for (let l = 0; l < repeatCount; l++) keys.push(...loopKeys);
+			loopKeys = parseSingleTASString([splittedString[loopStart].split('[').slice(1).join('['), ...splittedString.slice(loopStart+1, j), splittedString[j].split(']').slice(0, -1).join(']')].join(' '));
 		} else {
-			for (let l = 0; l < repeatCount; l++) {
-				keys.push([]);
-				for (var k = 0; k < splittedString[j].length; k++) {
-					const keyLetter = splittedString[j][k];
-					if (keyLetter in keyStringCodes) keys[keys.length-1].push(keyStringCodes[keyLetter])
-				}
+			loopKeys = [[]];
+			for (var k = 0; k < splittedString[j].length; k++) {
+				const keyLetter = splittedString[j][k];
+				if (keyLetter == '{') break;
+				if (keyLetter in keyStringCodes) loopKeys[0].push(keyStringCodes[keyLetter])
 			}
+		}
+		if ((/\{/).test(splittedString[j])) {
+			let nestLevel = 0;
+			let applyStart = j;
+			while (j < splittedString.length && (nestLevel > 0 || j == applyStart)) {
+				for (let c = 0; c < splittedString[j].length; c++) {
+					if      (splittedString[j][c] == '}') nestLevel--;
+					else if (splittedString[j][c] == '{') nestLevel++;
+					if (nestLevel <= 0 && j != applyStart) break;
+				}
+				j++;
+			}
+			j--;
+			if (nestLevel > 0 || j == applyStart) continue;
+			const applyKeys = parseSingleTASString([splittedString[applyStart].split('{').slice(1).join('{'), ...splittedString.slice(applyStart+1, j), splittedString[j].split('}').slice(0, -1).join('}')].join(' '));
+			for (let k = 0; k < applyKeys.length; k++) {
+				applyKeys[k].push(...structuredClone(loopKeys[Math.min(loopKeys.length - 1, k)]));
+			}
+			for (let l = 0; l < repeatCount; l++) keys.push(...structuredClone(applyKeys));
+		} else {
+			for (let l = 0; l < repeatCount; l++) keys.push(...structuredClone(loopKeys));
 		}
 	}
 	return keys;
