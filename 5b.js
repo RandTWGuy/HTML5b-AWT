@@ -8369,7 +8369,7 @@ function draw() {
 							if (!char[i].atEnd) {
 								charsAtEnd++;
 								doorLightFadeDire[charsAtEnd - 1] = 1;
-								if (charsAtEnd >= charCount2) {
+								if (((charsAtEnd >= charCount2) && !awtMode) || (gotThisCoin && awtMode)) {
 									wipeTimer = 1;
 									if (playMode == 0) {
 										transitionType = 1;
@@ -9662,7 +9662,7 @@ function draw() {
 			white_alpha = 220 - wipeTimer * 4;
 		}
 	} else white_alpha = 0;
-	if (wipeTimer == 29 && menuScreen == 3 && (charsAtEnd >= charCount2 || transitionType == 0)) white_alpha = 100;
+	if (wipeTimer == 29 && menuScreen == 3 && ((((charsAtEnd >= charCount2) && !awtMode) || (gotThisCoin && awtMode)) || transitionType == 0)) white_alpha = 100;
 	if (wipeTimer >= 60) wipeTimer = 0;
 	if (wipeTimer >= 1) wipeTimer++;
 
