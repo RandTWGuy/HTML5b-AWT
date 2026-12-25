@@ -52,6 +52,7 @@ let ilSet100P = false;
 let toggleKeySounds = false;
 let noLag = false;
 let tintsEnabled = false;
+let awtMode = false;
 
 // finish%
 // finish%
@@ -2632,6 +2633,13 @@ window.onload = function () {
 	});
 	if (document.querySelector('input[name=completep-ils]').checked) setILSet(true);
 	else setILSet(false);
+
+	document.querySelector('input[name=awt-mode]').addEventListener('change', function() {
+		if (this.checked) awtMode = true;
+		else awtMode = false;
+	});
+	if (document.querySelector('input[name=awt-mode]').checked) awtMode = true;
+	else awtMode = false;
 
 	loadingScreen();
 };
@@ -7634,7 +7642,7 @@ function draw() {
 					// resetting preexisting level
 					if (!quirksMode) timer += getTimer() - levelTimer2;
 					resetLevel();
-				} else if (charsAtEnd >= charCount2) {
+				} else if (((charsAtEnd >= charCount2) && !awtMode) || (gotThisCoin && awtMode)){
 					// beat the level!
 					if (recordEnabled) {
 						keyRecording += '-';
